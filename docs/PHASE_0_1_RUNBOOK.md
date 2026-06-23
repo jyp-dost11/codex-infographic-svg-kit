@@ -38,6 +38,18 @@ npm run infographic -- patch outputs/poll/scene.json \
   --out outputs/poll-patched
 ```
 
+Generate the Phase 2 static review UI:
+
+```bash
+npm run infographic -- review \
+  --scene outputs/poll/scene.json \
+  --validation outputs/poll/validation.json \
+  --reference outputs/poll/reference-crop.png \
+  --preview outputs/poll/preview.png \
+  --diff outputs/poll/visual-diff.png \
+  --out outputs/poll/review
+```
+
 Expected Phase 1 outputs:
 
 - `outputs/poll/reference-crop.png`

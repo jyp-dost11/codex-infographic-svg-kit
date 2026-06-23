@@ -229,6 +229,74 @@ export const RevisionRecordSchema = z
 
 export const RevisionsSchema = z.array(RevisionRecordSchema);
 
+export const ImageColorSampleSchema = z
+  .object({
+    hex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    count: z.number().int().nonnegative(),
+    ratio: z.number().min(0).max(1),
+  })
+  .strict();
+
+export const ElementInspectorEntrySchema = z
+  .object({
+    id: z.string().min(1),
+    type: ElementTypeSchema,
+    role: z.string().optional(),
+    factId: z.string().optional(),
+    locked: z.boolean(),
+    bbox: BBoxSchema,
+    confidence: z.number().min(0).max(1).optional(),
+  })
+  .strict();
+
+export const ReviewItemSchema = z
+  .object({
+    id: z.string().min(1),
+    kind: z.enum([
+      "uncertain-field",
+      "validation",
+      "geometry",
+      "ocr-candidate",
+    ]),
+    status: z.enum(["open", "accepted", "rejected"]).default("open"),
+    severity: z.enum(["info", "warning", "error"]),
+    title: z.string().min(1),
+    detail: z.string(),
+    elementId: z.string().optional(),
+    field: z.string().optional(),
+  })
+  .strict();
+
+export const ReviewReportSchema = z
+  .object({
+    version: z.literal("1.0"),
+    sceneId: z.string().min(1),
+    generatedAt: z.string().min(1),
+    assets: z
+      .object({
+        referenceCropPath: z.string().optional(),
+        previewPath: z.string().optional(),
+        visualDiffPath: z.string().optional(),
+      })
+      .strict(),
+    inspector: z.array(ElementInspectorEntrySchema),
+    imageProfile: z
+      .object({
+        dominantColors: z.array(ImageColorSampleSchema),
+      })
+      .strict()
+      .optional(),
+    reviewQueue: z.array(ReviewItemSchema),
+    validationSummary: z
+      .object({
+        hardPass: z.boolean(),
+        hardFailures: z.number().int().nonnegative(),
+        softFailures: z.number().int().nonnegative(),
+      })
+      .strict(),
+  })
+  .strict();
+
 export type BBox = z.infer<typeof BBoxSchema>;
 export type Crop = z.infer<typeof CropSchema>;
 export type LockedFact = z.infer<typeof LockedFactSchema>;
@@ -241,3 +309,7 @@ export type PatchOperation = z.infer<typeof PatchOperationSchema>;
 export type ValidationCheck = z.infer<typeof ValidationCheckSchema>;
 export type ValidationReport = z.infer<typeof ValidationReportSchema>;
 export type RevisionRecord = z.infer<typeof RevisionRecordSchema>;
+export type ImageColorSample = z.infer<typeof ImageColorSampleSchema>;
+export type ElementInspectorEntry = z.infer<typeof ElementInspectorEntrySchema>;
+export type ReviewItem = z.infer<typeof ReviewItemSchema>;
+export type ReviewReport = z.infer<typeof ReviewReportSchema>;

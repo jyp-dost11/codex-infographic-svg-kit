@@ -9,6 +9,7 @@ import {
 import { buildMobilityPollScene } from "./scene/buildPollScene.js";
 import { compileSceneToSvg } from "./svg/compile.js";
 import { validateSceneAndSvg } from "./validators/validate.js";
+import { writeReviewArtifacts } from "./review/writeReviewArtifacts.js";
 
 interface Args {
   command?: string;
@@ -27,10 +28,26 @@ async function main(): Promise<void> {
     case "patch":
       await patch(args.flags);
       return;
+    case "review":
+      await review(args.flags);
+      return;
     default:
       usage();
       process.exitCode = 1;
   }
+}
+
+async function review(flags: Map<string, string>): Promise<void> {
+  const outDir = required(flags, "out");
+  await writeReviewArtifacts({
+    scenePath: required(flags, "scene"),
+    validationPath: required(flags, "validation"),
+    referenceCropPath: flags.get("reference"),
+    previewPath: flags.get("preview"),
+    visualDiffPath: flags.get("diff"),
+    outDir,
+  });
+  console.log(`Wrote review UI artifacts to ${outDir}`);
 }
 
 async function reconstruct(flags: Map<string, string>): Promise<void> {
@@ -126,7 +143,8 @@ function usage(): void {
   console.error(`Usage:
   npm run infographic -- reconstruct --image fixtures/references/news-comparison-and-poll.jpeg --facts fixtures/specs/news-comparison-and-poll.facts.json --panel mobility-opportunity-poll --out outputs/poll
   npm run infographic -- validate outputs/poll/scene.json
-  npm run infographic -- patch outputs/poll/scene.json --patch fixtures/specs/poll-theme-patch.json --out outputs/poll-patched`);
+  npm run infographic -- patch outputs/poll/scene.json --patch fixtures/specs/poll-theme-patch.json --out outputs/poll-patched
+  npm run infographic -- review --scene outputs/poll/scene.json --validation outputs/poll/validation.json --reference outputs/poll/reference-crop.png --preview outputs/poll/preview.png --diff outputs/poll/visual-diff.png --out outputs/poll/review`);
 }
 
 main().catch((error: unknown) => {
