@@ -50,6 +50,22 @@ npm run infographic -- review \
   --out outputs/poll/review
 ```
 
+Probe Phase 3 providers without running external services:
+
+```bash
+npm run infographic -- providers
+```
+
+Run the Phase 3 local ensemble:
+
+```bash
+npm run infographic -- ensemble \
+  --image fixtures/references/news-comparison-and-poll.jpeg \
+  --facts fixtures/specs/news-comparison-and-poll.facts.json \
+  --panel mobility-opportunity-poll \
+  --out outputs/poll-ensemble
+```
+
 Expected Phase 1 outputs:
 
 - `outputs/poll/reference-crop.png`

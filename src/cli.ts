@@ -10,6 +10,10 @@ import { buildMobilityPollScene } from "./scene/buildPollScene.js";
 import { compileSceneToSvg } from "./svg/compile.js";
 import { validateSceneAndSvg } from "./validators/validate.js";
 import { writeReviewArtifacts } from "./review/writeReviewArtifacts.js";
+import {
+  writeEnsembleArtifacts,
+  writeProviderProbeReport,
+} from "./extractors/ensemble.js";
 
 interface Args {
   command?: string;
@@ -31,9 +35,38 @@ async function main(): Promise<void> {
     case "review":
       await review(args.flags);
       return;
+    case "providers":
+      await providers(args.flags);
+      return;
+    case "ensemble":
+      await ensemble(args.flags);
+      return;
     default:
       usage();
       process.exitCode = 1;
+  }
+}
+
+async function providers(flags: Map<string, string>): Promise<void> {
+  const probes = await writeProviderProbeReport({
+    sidecarPath: flags.get("sidecar"),
+    outPath: flags.get("out"),
+  });
+  console.log(JSON.stringify(probes, null, 2));
+}
+
+async function ensemble(flags: Map<string, string>): Promise<void> {
+  const result = await writeEnsembleArtifacts({
+    imagePath: required(flags, "image"),
+    factsPath: required(flags, "facts"),
+    panelId: required(flags, "panel"),
+    sidecarPath: flags.get("sidecar"),
+    outDir: required(flags, "out"),
+    render: true,
+  });
+  console.log(JSON.stringify(result.manifest, null, 2));
+  if (!result.selectedScene) {
+    process.exitCode = 1;
   }
 }
 
@@ -144,7 +177,9 @@ function usage(): void {
   npm run infographic -- reconstruct --image fixtures/references/news-comparison-and-poll.jpeg --facts fixtures/specs/news-comparison-and-poll.facts.json --panel mobility-opportunity-poll --out outputs/poll
   npm run infographic -- validate outputs/poll/scene.json
   npm run infographic -- patch outputs/poll/scene.json --patch fixtures/specs/poll-theme-patch.json --out outputs/poll-patched
-  npm run infographic -- review --scene outputs/poll/scene.json --validation outputs/poll/validation.json --reference outputs/poll/reference-crop.png --preview outputs/poll/preview.png --diff outputs/poll/visual-diff.png --out outputs/poll/review`);
+  npm run infographic -- review --scene outputs/poll/scene.json --validation outputs/poll/validation.json --reference outputs/poll/reference-crop.png --preview outputs/poll/preview.png --diff outputs/poll/visual-diff.png --out outputs/poll/review
+  npm run infographic -- providers
+  npm run infographic -- ensemble --image fixtures/references/news-comparison-and-poll.jpeg --facts fixtures/specs/news-comparison-and-poll.facts.json --panel mobility-opportunity-poll --out outputs/poll-ensemble`);
 }
 
 main().catch((error: unknown) => {

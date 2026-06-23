@@ -297,6 +297,38 @@ export const ReviewReportSchema = z
   })
   .strict();
 
+export const ProviderProbeSchema = z
+  .object({
+    id: z.string().min(1),
+    version: z.string().min(1),
+    available: z.boolean(),
+    capabilities: z.array(z.string()).default([]),
+    reason: z.string().optional(),
+  })
+  .strict();
+
+export const CandidateSummarySchema = z
+  .object({
+    providerId: z.string().min(1),
+    sceneId: z.string().min(1),
+    confidence: z.number().min(0).max(1),
+    hardPass: z.boolean(),
+    score: z.number().optional(),
+    validationPath: z.string().optional(),
+    provenance: z.record(z.string(), StyleValueSchema),
+  })
+  .strict();
+
+export const CandidateManifestSchema = z
+  .object({
+    version: z.literal("1.0"),
+    generatedAt: z.string().min(1),
+    selectedProviderId: z.string().optional(),
+    probes: z.array(ProviderProbeSchema),
+    candidates: z.array(CandidateSummarySchema),
+  })
+  .strict();
+
 export type BBox = z.infer<typeof BBoxSchema>;
 export type Crop = z.infer<typeof CropSchema>;
 export type LockedFact = z.infer<typeof LockedFactSchema>;
@@ -313,3 +345,6 @@ export type ImageColorSample = z.infer<typeof ImageColorSampleSchema>;
 export type ElementInspectorEntry = z.infer<typeof ElementInspectorEntrySchema>;
 export type ReviewItem = z.infer<typeof ReviewItemSchema>;
 export type ReviewReport = z.infer<typeof ReviewReportSchema>;
+export type ProviderProbe = z.infer<typeof ProviderProbeSchema>;
+export type CandidateSummary = z.infer<typeof CandidateSummarySchema>;
+export type CandidateManifest = z.infer<typeof CandidateManifestSchema>;
