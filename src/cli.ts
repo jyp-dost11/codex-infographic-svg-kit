@@ -41,15 +41,51 @@ async function main(): Promise<void> {
     case "ensemble":
       await ensemble(args.flags);
       return;
+    case "prepare-adapter-fixtures":
+      await prepareAdapterFixtures(args.flags);
+      return;
     default:
       usage();
       process.exitCode = 1;
   }
 }
 
+async function prepareAdapterFixtures(
+  flags: Map<string, string>,
+): Promise<void> {
+  const image =
+    flags.get("image") ?? "fixtures/references/news-comparison-and-poll.jpeg";
+  const factsPath =
+    flags.get("facts") ?? "fixtures/specs/news-comparison-and-poll.facts.json";
+  const panelId = flags.get("panel") ?? "mobility-opportunity-poll";
+  const outDir = required(flags, "out");
+  const facts = await loadFactsDocument(factsPath);
+  const panel = findFactsPanel(facts, panelId);
+  const scene = buildMobilityPollScene({
+    imagePath: image,
+    factsPath,
+    factsDocument: facts,
+    panel,
+  });
+  await writeJson(path.join(outDir, "manual-scene.json"), scene);
+  await writeJson(path.join(outDir, "README.json"), {
+    drawaiCommand: `node scripts/adapters/mock-drawai.mjs ${path.join(
+      outDir,
+      "manual-scene.json",
+    )}`,
+    vfigCommand: "node scripts/adapters/mock-vfig.mjs",
+    ocrToSvgCommand: "node scripts/adapters/mock-ocr-to-svg.mjs",
+  });
+  console.log(`Wrote adapter fixtures to ${outDir}`);
+}
+
 async function providers(flags: Map<string, string>): Promise<void> {
   const probes = await writeProviderProbeReport({
     sidecarPath: flags.get("sidecar"),
+    drawaiCommand: flags.get("drawai-command"),
+    vfigCommand: flags.get("vfig-command"),
+    ocrToSvgCommand: flags.get("ocr-to-svg-command"),
+    adapterTimeoutMs: numberFlag(flags, "adapter-timeout-ms"),
     outPath: flags.get("out"),
   });
   console.log(JSON.stringify(probes, null, 2));
@@ -61,6 +97,10 @@ async function ensemble(flags: Map<string, string>): Promise<void> {
     factsPath: required(flags, "facts"),
     panelId: required(flags, "panel"),
     sidecarPath: flags.get("sidecar"),
+    drawaiCommand: flags.get("drawai-command"),
+    vfigCommand: flags.get("vfig-command"),
+    ocrToSvgCommand: flags.get("ocr-to-svg-command"),
+    adapterTimeoutMs: numberFlag(flags, "adapter-timeout-ms"),
     outDir: required(flags, "out"),
     render: true,
   });
@@ -172,6 +212,21 @@ function required(flags: Map<string, string>, name: string): string {
   return path.normalize(value);
 }
 
+function numberFlag(
+  flags: Map<string, string>,
+  name: string,
+): number | undefined {
+  const value = flags.get(name);
+  if (!value) {
+    return undefined;
+  }
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
+    throw new Error(`Invalid number for --${name}: ${value}`);
+  }
+  return parsed;
+}
+
 function usage(): void {
   console.error(`Usage:
   npm run infographic -- reconstruct --image fixtures/references/news-comparison-and-poll.jpeg --facts fixtures/specs/news-comparison-and-poll.facts.json --panel mobility-opportunity-poll --out outputs/poll
@@ -179,7 +234,9 @@ function usage(): void {
   npm run infographic -- patch outputs/poll/scene.json --patch fixtures/specs/poll-theme-patch.json --out outputs/poll-patched
   npm run infographic -- review --scene outputs/poll/scene.json --validation outputs/poll/validation.json --reference outputs/poll/reference-crop.png --preview outputs/poll/preview.png --diff outputs/poll/visual-diff.png --out outputs/poll/review
   npm run infographic -- providers
-  npm run infographic -- ensemble --image fixtures/references/news-comparison-and-poll.jpeg --facts fixtures/specs/news-comparison-and-poll.facts.json --panel mobility-opportunity-poll --out outputs/poll-ensemble`);
+  npm run infographic -- ensemble --image fixtures/references/news-comparison-and-poll.jpeg --facts fixtures/specs/news-comparison-and-poll.facts.json --panel mobility-opportunity-poll --out outputs/poll-ensemble
+  npm run infographic -- prepare-adapter-fixtures --out outputs/adapter-fixtures
+  npm run infographic -- ensemble --image fixtures/references/news-comparison-and-poll.jpeg --facts fixtures/specs/news-comparison-and-poll.facts.json --panel mobility-opportunity-poll --drawai-command "node scripts/adapters/mock-drawai.mjs outputs/adapter-fixtures/manual-scene.json" --vfig-command "node scripts/adapters/mock-vfig.mjs" --ocr-to-svg-command "node scripts/adapters/mock-ocr-to-svg.mjs" --out outputs/poll-external-mock`);
 }
 
 main().catch((error: unknown) => {

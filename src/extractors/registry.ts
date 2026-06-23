@@ -1,4 +1,4 @@
-import { ExternalProbeProvider } from "./externalProbeProvider.js";
+import { ExternalCommandProvider } from "./externalCommandProvider.js";
 import { ManualSeedProvider } from "./manualSeedProvider.js";
 import type { ReconstructionCandidateProvider } from "./provider.js";
 import { SidecarOcrProvider } from "./sidecarOcrProvider.js";
@@ -6,28 +6,41 @@ import { SidecarOcrProvider } from "./sidecarOcrProvider.js";
 export function createDefaultProviderRegistry(
   input: {
     sidecarPath?: string;
+    drawaiCommand?: string;
+    vfigCommand?: string;
+    ocrToSvgCommand?: string;
+    adapterTimeoutMs?: number;
   } = {},
 ): ReconstructionCandidateProvider[] {
   return [
     new ManualSeedProvider(),
     new SidecarOcrProvider(input.sidecarPath),
-    new ExternalProbeProvider(
-      "drawai-adapter-probe",
-      "0.0.0",
+    new ExternalCommandProvider(
+      "drawai-command-adapter",
+      "1.0.0",
       ["external-orchestration", "image-to-scene"],
       "DRAWAI_ADAPTER_COMMAND",
+      "scene",
+      input.drawaiCommand,
+      input.adapterTimeoutMs,
     ),
-    new ExternalProbeProvider(
-      "vfig-adapter-probe",
-      "0.0.0",
+    new ExternalCommandProvider(
+      "vfig-command-adapter",
+      "1.0.0",
       ["external-model", "image-to-svg"],
       "VFIG_ADAPTER_COMMAND",
+      "svg",
+      input.vfigCommand,
+      input.adapterTimeoutMs,
     ),
-    new ExternalProbeProvider(
-      "korean-ocr-adapter-probe",
-      "0.0.0",
-      ["ocr", "korean-text"],
-      "KOREAN_OCR_ADAPTER_COMMAND",
+    new ExternalCommandProvider(
+      "ocr-to-svg-command-adapter",
+      "1.0.0",
+      ["ocr", "ocr-to-svg", "text-candidates"],
+      "OCR_TO_SVG_ADAPTER_COMMAND",
+      "ocr",
+      input.ocrToSvgCommand,
+      input.adapterTimeoutMs,
     ),
   ];
 }

@@ -319,6 +319,13 @@ export const CandidateSummarySchema = z
   })
   .strict();
 
+export const CandidateErrorSchema = z
+  .object({
+    providerId: z.string().min(1),
+    message: z.string().min(1),
+  })
+  .strict();
+
 export const CandidateManifestSchema = z
   .object({
     version: z.literal("1.0"),
@@ -326,6 +333,7 @@ export const CandidateManifestSchema = z
     selectedProviderId: z.string().optional(),
     probes: z.array(ProviderProbeSchema),
     candidates: z.array(CandidateSummarySchema),
+    errors: z.array(CandidateErrorSchema).default([]),
   })
   .strict();
 
@@ -347,4 +355,5 @@ export type ReviewItem = z.infer<typeof ReviewItemSchema>;
 export type ReviewReport = z.infer<typeof ReviewReportSchema>;
 export type ProviderProbe = z.infer<typeof ProviderProbeSchema>;
 export type CandidateSummary = z.infer<typeof CandidateSummarySchema>;
+export type CandidateError = z.infer<typeof CandidateErrorSchema>;
 export type CandidateManifest = z.infer<typeof CandidateManifestSchema>;

@@ -9,6 +9,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run tests",
+    "adapters:prepare": "tsx src/cli.ts prepare-adapter-fixtures --out outputs/adapter-fixtures",
+    "adapters:mock": "tsx src/cli.ts ensemble --image fixtures/references/news-comparison-and-poll.jpeg --facts fixtures/specs/news-comparison-and-poll.facts.json --panel mobility-opportunity-poll --drawai-command \"node scripts/adapters/mock-drawai.mjs outputs/adapter-fixtures/manual-scene.json\" --vfig-command \"node scripts/adapters/mock-vfig.mjs\" --ocr-to-svg-command \"node scripts/adapters/mock-ocr-to-svg.mjs\" --out outputs/poll-external-mock",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

@@ -56,6 +56,21 @@ Probe Phase 3 providers without running external services:
 npm run infographic -- providers
 ```
 
+Prepare local mock commands for all three external adapter slots:
+
+```bash
+npm run infographic -- prepare-adapter-fixtures --out outputs/adapter-fixtures
+```
+
+Probe configured DrawAI/VFig/OCR-to-SVG command adapters:
+
+```bash
+npm run infographic -- providers \
+  --drawai-command "node scripts/adapters/mock-drawai.mjs outputs/adapter-fixtures/manual-scene.json" \
+  --vfig-command "node scripts/adapters/mock-vfig.mjs" \
+  --ocr-to-svg-command "node scripts/adapters/mock-ocr-to-svg.mjs"
+```
+
 Run the Phase 3 local ensemble:
 
 ```bash
@@ -65,6 +80,34 @@ npm run infographic -- ensemble \
   --panel mobility-opportunity-poll \
   --out outputs/poll-ensemble
 ```
+
+Run the Phase 3 ensemble with all three external adapter slots configured:
+
+```bash
+npm run infographic -- ensemble \
+  --image fixtures/references/news-comparison-and-poll.jpeg \
+  --facts fixtures/specs/news-comparison-and-poll.facts.json \
+  --panel mobility-opportunity-poll \
+  --drawai-command "node scripts/adapters/mock-drawai.mjs outputs/adapter-fixtures/manual-scene.json" \
+  --vfig-command "node scripts/adapters/mock-vfig.mjs" \
+  --ocr-to-svg-command "node scripts/adapters/mock-ocr-to-svg.mjs" \
+  --out outputs/poll-external-mock
+```
+
+Equivalent shortcut:
+
+```bash
+npm run adapters:prepare
+npm run adapters:mock
+```
+
+Each real external command receives a JSON request on stdin and must write one of these to stdout:
+
+- DrawAI: `{ "scene": SemanticScene }` or `{ "scenePath": "path/to/scene.json" }`
+- VFig: `{ "svg": "<svg ...>" }`, `{ "svgPath": "path/to/file.svg" }`, or a full scene
+- OCR-to-SVG: `{ "ocrBlocks": [...] }`, `{ "ocrPath": "path/to/ocr.json" }`, SVG, or a full scene
+
+The pipeline still treats `fixtures/specs/news-comparison-and-poll.facts.json` as authoritative and normalizes locked facts before validation.
 
 Expected Phase 1 outputs:
 

@@ -1,5 +1,6 @@
 import path from "node:path";
 import type {
+  CandidateError,
   CandidateManifest,
   CandidateSummary,
   FactsPanel,
@@ -26,6 +27,10 @@ export async function runProviderEnsemble(input: {
   factsPath: string;
   panelId: string;
   sidecarPath?: string;
+  drawaiCommand?: string;
+  vfigCommand?: string;
+  ocrToSvgCommand?: string;
+  adapterTimeoutMs?: number;
   providers?: ReconstructionCandidateProvider[];
 }): Promise<EnsembleResult> {
   const factsDocument = await loadFactsDocument(input.factsPath);
@@ -34,8 +39,13 @@ export async function runProviderEnsemble(input: {
     input.providers ??
     createDefaultProviderRegistry({
       sidecarPath: input.sidecarPath,
+      drawaiCommand: input.drawaiCommand,
+      vfigCommand: input.vfigCommand,
+      ocrToSvgCommand: input.ocrToSvgCommand,
+      adapterTimeoutMs: input.adapterTimeoutMs,
     });
   const probes: ProviderProbe[] = [];
+  const errors: CandidateError[] = [];
   const candidates: Array<{
     summary: CandidateSummary;
     scene: SemanticScene;
@@ -48,12 +58,21 @@ export async function runProviderEnsemble(input: {
     if (!probe.available) {
       continue;
     }
-    const candidate = await provider.extract({
-      imagePath: input.imagePath,
-      factsPath: input.factsPath,
-      panelId: input.panelId,
-      sidecarPath: input.sidecarPath,
-    });
+    let candidate;
+    try {
+      candidate = await provider.extract({
+        imagePath: input.imagePath,
+        factsPath: input.factsPath,
+        panelId: input.panelId,
+        sidecarPath: input.sidecarPath,
+      });
+    } catch (error) {
+      errors.push({
+        providerId: provider.id,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      continue;
+    }
     const scene = normalizeCandidateScene(candidate.scene, panel);
     const svg = compileSceneToSvg(scene);
     const validation = validateSceneAndSvg(scene, svg);
@@ -83,6 +102,7 @@ export async function runProviderEnsemble(input: {
       selectedProviderId: selected?.summary.providerId,
       probes,
       candidates: candidates.map((candidate) => candidate.summary),
+      errors,
     },
     selectedScene: selected?.scene,
     selectedValidation: selected?.validation,
@@ -94,6 +114,10 @@ export async function writeEnsembleArtifacts(input: {
   factsPath: string;
   panelId: string;
   sidecarPath?: string;
+  drawaiCommand?: string;
+  vfigCommand?: string;
+  ocrToSvgCommand?: string;
+  adapterTimeoutMs?: number;
   outDir: string;
   render: boolean;
 }): Promise<EnsembleResult> {
@@ -115,11 +139,19 @@ export async function writeEnsembleArtifacts(input: {
 
 export async function writeProviderProbeReport(input: {
   sidecarPath?: string;
+  drawaiCommand?: string;
+  vfigCommand?: string;
+  ocrToSvgCommand?: string;
+  adapterTimeoutMs?: number;
   outPath?: string;
 }): Promise<ProviderProbe[]> {
   const probes = await Promise.all(
     createDefaultProviderRegistry({
       sidecarPath: input.sidecarPath,
+      drawaiCommand: input.drawaiCommand,
+      vfigCommand: input.vfigCommand,
+      ocrToSvgCommand: input.ocrToSvgCommand,
+      adapterTimeoutMs: input.adapterTimeoutMs,
     }).map((provider) => provider.probe()),
   );
   if (input.outPath) {
