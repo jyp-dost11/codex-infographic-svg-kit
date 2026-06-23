@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "referenceImage": "../references/news-comparison-and-poll.jpeg",
+  "panels": [
+    {
+      "id": "offline-sales-share",
+      "title": "오프라인 매출 점유율",
+      "facts": [
+        {
+          "id": "fact-convenience-share",
+          "label": "편의점",
+          "displayValue": "31%",
+          "rawValue": 31,
+          "unit": "%",
+          "locked": true
+        },
+        {
+          "id": "fact-department-share",
+          "label": "백화점",
+          "displayValue": "28.4%",
+          "rawValue": 28.4,
+          "unit": "%",
+          "locked": true
+        }
+      ]
+    },
+    {
+      "id": "mobility-opportunity-poll",
+      "question": "노력하면 사회·경제적 지위가 높아질 가능성은?",
+      "facts": [
+        {
+          "id": "fact-high",
+          "label": "높다",
+          "displayValue": "25.2%",
+          "rawValue": 25.2,
+          "unit": "%",
+          "locked": true
+        },
+        {
+          "id": "fact-low",
+          "label": "낮다",
+          "displayValue": "60.6%",
+          "rawValue": 60.6,
+          "unit": "%",
+          "locked": true
+        },
+        {
+          "id": "fact-unknown",
+          "label": "모른다",
+          "displayValue": "14.2%",
+          "rawValue": 14.2,
+          "unit": "%",
+          "locked": true
+        }
+      ],
+      "constraints": {
+        "sum": 100,
+        "sumTolerance": 0.05
+      }
+    }
+  ],
+  "unverifiedFields": [
+    "source label",
+    "small brand or institution text",
+    "exact font family"
+  ]
+}

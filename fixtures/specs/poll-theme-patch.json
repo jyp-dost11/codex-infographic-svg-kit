@@ -1,0 +1,12 @@
+[
+  {
+    "op": "setThemeToken",
+    "token": "color.accent",
+    "value": "#f67673"
+  },
+  {
+    "op": "setThemeToken",
+    "token": "color.panelBackground",
+    "value": "#8494c4"
+  }
+]

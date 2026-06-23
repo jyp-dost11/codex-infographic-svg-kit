@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+outputs/
+package-lock.json
+fixtures/references/
+docs/CODEX_TASK_IMAGE_TO_SEMANTIC_SVG.md
